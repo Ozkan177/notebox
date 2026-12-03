@@ -22,6 +22,24 @@ Multi-cloud lecture-note sharing app (term project).
 ## 5. Deployment
 ### 5.1 Prerequisites
 ### 5.2 Bootstrap
+
+Each cloud has a small bootstrap stack (`infra/bootstrap/*`) that creates the Terraform state bucket and the GitHub OIDC trust.
+It was **applied once from a laptop because CI cannot authenticate before the OIDC trust exists**. After the first apply the
+local state was moved into the bucket it had just created.
+
+GCP (`infra/bootstrap/gcp`):
+
+```sh
+gcloud auth login
+gcloud auth application-default login
+cd infra/bootstrap/gcp
+terraform init && terraform plan -out=tfplan && terraform apply tfplan   # local state
+cp backend.tf.example backend.tf
+terraform init -migrate-state                                          # state -> gs://notebox-tfstate-<project-id>/bootstrap/gcp
+```
+
+It enables the required APIs, creates the versioned private state bucket, a Workload Identity pool/provider that only
+accepts tokens from `Ozkan177/notebox`, and the `notebox-github-ci` service account used by the GCP workflow.
 ### 5.3 Stack order: gcp → aws → entra
 ### 5.4 GitHub Actions variables
 <!-- Özkan; AWS steps: İkbal -->
