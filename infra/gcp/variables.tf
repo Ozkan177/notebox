@@ -41,9 +41,9 @@ variable "entra_tenant_id" {
 }
 
 variable "entra_client_id" {
-  description = "Entra app (client) ID. Empty until infra/entra is applied."
+  description = "Entra app (client) ID, output of infra/entra."
   type        = string
-  default     = ""
+  default     = "3503af23-c1cb-4d42-b501-2132293caf76"
 }
 
 variable "cloudfront_domain" {
