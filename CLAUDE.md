@@ -88,8 +88,8 @@ Bölge: GCP `us-central1`, AWS `eu-north-1` (İkbal'in AWS hesabı yeni hesap mo
 | Callback secret (GCP) | `notebox-callback-key` |
 | Callback secret (AWS) | `notebox/callback-key` |
 | Entra tenant ID | `8373201c-b53f-4f69-9404-48f5cc68945b` |
-| Entra client ID | `<Özkan doldurur>` |
-| API scope | `api://<client-id>/access_as_user` |
+| Entra client ID | `3503af23-c1cb-4d42-b501-2132293caf76` |
+| API scope | `api://3503af23-c1cb-4d42-b501-2132293caf76/access_as_user` |
 | GA4 measurement ID | `G-XDVVVBNTVT` |
 
 **Callback anahtarı:** Özkan `openssl rand -hex 32` ile bir değer üretir, Google Secret Manager'a kendisi girer (Terraform sadece secret'ı oluşturur, değeri `gcloud secrets versions add` ile elle eklenir). Aynı değeri İkbal'e WhatsApp gibi özel bir kanaldan iletir, İkbal de AWS Secrets Manager'a `aws secretsmanager put-secret-value` ile girer. Değer hiçbir dosyaya, issue'ya, PR'a yazılmaz. README'de "secret değerleri elle girildi" diye listelenir.
