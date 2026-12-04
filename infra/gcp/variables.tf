@@ -24,20 +24,20 @@ variable "state_readers" {
 }
 
 variable "aws_account_id" {
-  description = "AWS account ID (from İkbal). Empty until known."
+  description = "AWS account ID (from İkbal)."
   type        = string
-  default     = ""
+  default     = "279160393084"
 }
 
 variable "aws_region" {
   type    = string
-  default = "eu-central-1"
+  default = "eu-north-1"
 }
 
 variable "entra_tenant_id" {
-  description = "Entra tenant ID. Empty until infra/entra is applied."
+  description = "Entra tenant (directory) ID."
   type        = string
-  default     = ""
+  default     = "8373201c-b53f-4f69-9404-48f5cc68945b"
 }
 
 variable "entra_client_id" {
