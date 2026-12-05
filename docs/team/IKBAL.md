@@ -8,7 +8,7 @@ Bir aşama bitince dur ve İkbal'e şunları söyle: ne çalışıyor, nasıl te
 
 İkbal'in elle yapacakları (adım adım anlat):
 - [ ] AWS hesabı. Root kullanıcıyla sadece şunlar yapılır: MFA aç, **Billing → Budgets: 5 USD** uyarısı kur, IAM Identity Center ya da admin yetkili bir IAM kullanıcısı oluştur. Root için access key açılmaz.
-- [ ] `aws configure sso` (ya da `aws configure`) ile lokal giriş, bölge `eu-central-1`
+- [ ] `aws configure sso` (ya da `aws configure`) ile lokal giriş, bölge `eu-north-1`
 - [ ] Özkan'ın repo davetini kabul et, `git clone`
 - [ ] Lokal araçlar: `terraform`, `aws`, `gcloud` (sadece gcp state'ini okumak için), `node 20+`, `python 3.12`, `git`. Eksik olanları `winget` ile kurdur.
 - [ ] `gcloud auth application-default login` (Özkan state bucket'ına okuma izni verdikten sonra lazım olacak)
