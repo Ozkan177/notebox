@@ -52,6 +52,12 @@ resource "azuread_application" "notebox" {
       }
     }
   }
+
+  # identifier_uris is managed by azuread_application_identifier_uri below. Without this,
+  # every update of this resource wipes api://<client-id> and sign-in fails with AADSTS500011.
+  lifecycle {
+    ignore_changes = [identifier_uris]
+  }
 }
 
 # api://<client-id>, set separately because the client ID is only known after creation.
