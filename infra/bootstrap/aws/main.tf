@@ -3,11 +3,18 @@ data "aws_caller_identity" "current" {}
 locals {
   account_id = data.aws_caller_identity.current.account_id
 
-  # Only these two OIDC subjects may assume the CI role.
-  github_subjects = [
-    "repo:${var.github_repository}:pull_request",
-    "repo:${var.github_repository}:ref:refs/heads/main",
+  # Repositories created after 15 July 2026 get GitHub's immutable sub claim
+  # (repo:<owner>@<owner-id>/<repo>@<repo-id>:...). Both formats are accepted,
+  # but only for pull requests and the main branch of this repository.
+  github_owner = split("/", var.github_repository)[0]
+  github_repo  = split("/", var.github_repository)[1]
+  github_sub_prefixes = [
+    "repo:${var.github_repository}",
+    "repo:${local.github_owner}@${var.github_owner_id}/${local.github_repo}@${var.github_repository_id}",
   ]
+  github_subjects = flatten([
+    for prefix in local.github_sub_prefixes : ["${prefix}:pull_request", "${prefix}:ref:refs/heads/main"]
+  ])
 }
 
 # ---------------------------------------------------------------------------
