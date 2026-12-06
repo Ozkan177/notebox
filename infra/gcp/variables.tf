@@ -47,7 +47,7 @@ variable "entra_client_id" {
 }
 
 variable "cloudfront_domain" {
-  description = "CloudFront domain without scheme (from İkbal). Empty until known."
+  description = "CloudFront domain without scheme (from İkbal)."
   type        = string
-  default     = ""
+  default     = "d1isej2f66ltvd.cloudfront.net"
 }
