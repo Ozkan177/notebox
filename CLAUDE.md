@@ -182,7 +182,7 @@ Katkı tablosu:
 
 | Member | Student No | Contribution |
 |---|---|---|
-| Özkan Damdelen | `<doldur>` | GCP (Cloud Run API, Firestore, Secret Manager), Entra ID, GCP Terraform and workflow, checks workflow, architecture diagram |
+| Özkan Damdelen | 20220808057 | GCP (Cloud Run API, Firestore, Secret Manager), Entra ID, GCP Terraform and workflow, checks workflow, architecture diagram |
 | Muhammed İkbal Ceyhan | 20220808037 | AWS (S3, CloudFront, Lambda, Secrets Manager), frontend with MSAL and GA4, AWS Terraform and workflow, demo video |
 
 ## Video akışı (en fazla 10 dakika)
