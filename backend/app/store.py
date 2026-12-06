@@ -13,6 +13,7 @@ class NoteStore(Protocol):
     def list_notes(self) -> list[dict]: ...
     def create_note(self, note_id: str, data: dict) -> dict: ...
     def get_note(self, note_id: str) -> dict | None: ...
+    def update_note(self, note_id: str, fields: dict) -> bool: ...
 
 
 class FirestoreNoteStore:
@@ -33,6 +34,15 @@ class FirestoreNoteStore:
     def get_note(self, note_id: str) -> dict | None:
         doc = self._collection.document(note_id).get()
         return {**doc.to_dict(), "id": doc.id} if doc.exists else None
+
+    def update_note(self, note_id: str, fields: dict) -> bool:
+        from google.api_core.exceptions import NotFound
+
+        try:
+            self._collection.document(note_id).update(fields)
+            return True
+        except NotFound:
+            return False
 
 
 @lru_cache

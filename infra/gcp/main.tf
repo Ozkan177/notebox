@@ -134,6 +134,17 @@ resource "google_cloud_run_v2_service" "api" {
         name  = "UPLOADS_BUCKET"
         value = local.uploads_bucket
       }
+      # HMAC key for POST /internal/processed. The value is added by hand
+      # (gcloud secrets versions add); a version must exist before this applies.
+      env {
+        name = "CALLBACK_KEY"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.callback_key.secret_id
+            version = "latest"
+          }
+        }
+      }
     }
   }
 

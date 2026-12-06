@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.auth import EntraTokenValidator, get_validator
 from app.main import app
+from app.storage import get_storage
 from app.store import get_store
 
 TENANT_ID = "11111111-1111-1111-1111-111111111111"
@@ -29,6 +30,27 @@ class InMemoryNoteStore:
     def get_note(self, note_id):
         n = self.notes.get(note_id)
         return {**n, "id": note_id} if n else None
+
+    def update_note(self, note_id, fields):
+        if note_id not in self.notes:
+            return False
+        self.notes[note_id].update(fields)
+        return True
+
+
+class FakeStorage:
+    def __init__(self):
+        self.downloads = []
+
+    def presigned_upload(self, note_id):
+        return {
+            "url": "https://notebox-uploads-test.s3.eu-north-1.amazonaws.com/",
+            "fields": {"key": f"uploads/{note_id}.pdf", "Content-Type": "application/pdf", "policy": "p"},
+        }
+
+    def presigned_download(self, note_id, filename):
+        self.downloads.append((note_id, filename))
+        return f"https://notebox-uploads-test.s3.eu-north-1.amazonaws.com/uploads/{note_id}.pdf?sig=x"
 
 
 class FakeJwkClient:
@@ -84,9 +106,15 @@ def store():
 
 
 @pytest.fixture
-def client(store, validator):
+def storage():
+    return FakeStorage()
+
+
+@pytest.fixture
+def client(store, validator, storage):
     app.dependency_overrides[get_store] = lambda: store
     app.dependency_overrides[get_validator] = lambda: validator
+    app.dependency_overrides[get_storage] = lambda: storage
     yield TestClient(app)
     app.dependency_overrides.clear()
 
