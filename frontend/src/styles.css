@@ -29,6 +29,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 0.8rem; text-align: c
 .card-head { display: flex; justify-content: space-between; align-items: baseline; }
 .signin { text-align: center; padding: 48px 20px; }
 .signin p { color: var(--muted); margin-bottom: 24px; }
+.signin .auth-error { color: var(--err); font-size: 0.85rem; word-break: break-word; }
 
 button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: default; }

@@ -24,3 +24,9 @@ variable "local_dev_origin" {
   type        = string
   default     = "http://localhost:5173"
 }
+
+variable "api_url" {
+  description = "Cloud Run API base URL; the Lambda posts its signed callback to <api_url>/internal/processed."
+  type        = string
+  default     = "https://notebox-api-qnvglmdz2a-uc.a.run.app"
+}

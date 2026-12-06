@@ -42,7 +42,9 @@ export function Notes({ api }: { api: Api }) {
           </button>
         </div>
         {error && <p className="error">Could not load notes: {error}</p>}
-        {notes === null && !error && <p className="muted">Loading…</p>}
+        {notes === null && !error && (
+          <p className="muted">Loading notes… the API may need a few seconds to wake up.</p>
+        )}
         {notes?.length === 0 && <p className="muted">No notes yet. Upload the first one.</p>}
         <ul className="notes">
           {notes?.map((note) => (

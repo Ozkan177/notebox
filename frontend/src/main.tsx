@@ -22,6 +22,15 @@ async function start() {
   }
 
   await msal.initialize();
+  // Surface sign-in errors (e.g. AADSTS codes) instead of silently returning to the sign-in page.
+  let authError: string | null = null;
+  try {
+    const result = await msal.handleRedirectPromise();
+    if (result?.account) msal.setActiveAccount(result.account);
+  } catch (err) {
+    authError = err instanceof Error ? err.message : String(err);
+    console.error("Sign-in failed", err);
+  }
   const accounts = msal.getAllAccounts();
   if (!msal.getActiveAccount() && accounts.length > 0) msal.setActiveAccount(accounts[0]);
   msal.addEventCallback((event) => {
@@ -33,7 +42,7 @@ async function start() {
   root.render(
     <StrictMode>
       <MsalProvider instance={msal}>
-        <App />
+        <App authError={authError} />
       </MsalProvider>
     </StrictMode>,
   );
