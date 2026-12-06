@@ -83,7 +83,7 @@ Bölge: GCP `us-central1`, AWS `eu-north-1` (İkbal'in AWS hesabı yeni hesap mo
 | Cloud Run URL | `https://notebox-api-qnvglmdz2a-uc.a.run.app` |
 | Uploads bucket | `notebox-uploads-279160393084` |
 | Web bucket | `notebox-web-279160393084` |
-| CloudFront domain | `<İkbal doldurur>` |
+| CloudFront domain | `d1isej2f66ltvd.cloudfront.net` |
 | Cloud Run'ın üstlendiği AWS rolü | `arn:aws:iam::279160393084:role/notebox-gcp-uploader` |
 | Callback secret (GCP) | `notebox-callback-key` |
 | Callback secret (AWS) | `notebox/callback-key` |
