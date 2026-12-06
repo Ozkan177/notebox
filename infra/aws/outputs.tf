@@ -20,3 +20,11 @@ output "uploads_bucket" {
 output "gcp_uploader_role_arn" {
   value = aws_iam_role.gcp_uploader.arn
 }
+
+output "pdf_processor_function" {
+  value = aws_lambda_function.pdf_processor.function_name
+}
+
+output "callback_secret_id" {
+  value = aws_secretsmanager_secret.callback_key.name
+}

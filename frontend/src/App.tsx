@@ -5,8 +5,8 @@ import { httpApi, mockApi, type Api } from "./api";
 import { getAccessToken, loginRequest } from "./auth";
 import { Notes } from "./Notes";
 
-export function App({ mock = false }: { mock?: boolean }) {
-  return mock ? <MockApp /> : <EntraApp />;
+export function App({ mock = false, authError = null }: { mock?: boolean; authError?: string | null }) {
+  return mock ? <MockApp /> : <EntraApp authError={authError} />;
 }
 
 function MockApp() {
@@ -18,7 +18,7 @@ function MockApp() {
   );
 }
 
-function EntraApp() {
+function EntraApp({ authError }: { authError: string | null }) {
   const { instance, accounts, inProgress } = useMsal();
   const isAuthenticated = useIsAuthenticated();
   const account = instance.getActiveAccount() ?? accounts[0] ?? null;
@@ -35,6 +35,7 @@ function EntraApp() {
         <section className="card signin">
           <h2>Share lecture notes with your class</h2>
           <p>Sign in with your Microsoft account to upload PDFs and download notes from others.</p>
+          {authError && <p className="error auth-error">Sign-in failed: {authError}</p>}
           <button className="primary" disabled={busy} onClick={() => instance.loginRedirect(loginRequest)}>
             {busy ? "Signing in…" : "Sign in with Microsoft"}
           </button>
