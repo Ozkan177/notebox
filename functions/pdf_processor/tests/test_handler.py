@@ -145,3 +145,54 @@ def test_callback_key_is_stripped_and_cached(monkeypatch):
     assert handler.get_callback_key() == "abc"
     assert handler.get_callback_key() == "abc"
     assert calls == ["notebox/callback-key"]
+
+
+def _http_error(code):
+    return handler.urllib.error.HTTPError("https://api.example.test", code, "error", {}, io.BytesIO(b""))
+
+
+def test_callback_reloads_key_once_after_401(monkeypatch):
+    keys = iter(["old-key", "new-key"])
+    used = []
+
+    def fake_get_key(refresh=False):
+        return next(keys)
+
+    def fake_post(url, key, body):
+        used.append(key)
+        if key == "old-key":
+            raise _http_error(401)
+        return 200
+
+    monkeypatch.setattr(handler, "get_callback_key", fake_get_key)
+    monkeypatch.setattr(handler, "_post_signed", fake_post)
+    assert handler.send_callback(b"{}") == 200
+    assert used == ["old-key", "new-key"]
+
+
+def test_callback_does_not_retry_other_errors(monkeypatch):
+    calls = []
+
+    def fake_post(url, key, body):
+        calls.append(key)
+        raise _http_error(500)
+
+    monkeypatch.setattr(handler, "get_callback_key", lambda refresh=False: "k")
+    monkeypatch.setattr(handler, "_post_signed", fake_post)
+    with pytest.raises(handler.urllib.error.HTTPError):
+        handler.send_callback(b"{}")
+    assert calls == ["k"]
+
+
+def test_refresh_bypasses_cache(monkeypatch):
+    values = iter(["first", "second"])
+
+    class FakeSecrets:
+        def get_secret_value(self, SecretId):
+            return {"SecretString": next(values)}
+
+    monkeypatch.setattr(handler, "_callback_key", None)
+    monkeypatch.setattr(handler, "secrets", lambda: FakeSecrets())
+    assert handler.get_callback_key() == "first"
+    assert handler.get_callback_key() == "first"
+    assert handler.get_callback_key(refresh=True) == "second"
