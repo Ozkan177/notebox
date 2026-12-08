@@ -45,10 +45,10 @@ def secrets():
     return _secrets
 
 
-def get_callback_key() -> str:
+def get_callback_key(refresh: bool = False) -> str:
     """Read the shared HMAC key from Secrets Manager once per container and cache it."""
     global _callback_key
-    if _callback_key is None:
+    if _callback_key is None or refresh:
         value = secrets().get_secret_value(SecretId=os.environ["SECRET_ID"])["SecretString"]
         _callback_key = value.strip()  # a trailing newline must not change the signature
     return _callback_key
@@ -93,8 +93,7 @@ def sign(key: str, timestamp: str, body: bytes) -> str:
 # ---------------------------------------------------------------------------
 # Side effects
 # ---------------------------------------------------------------------------
-def send_callback(body: bytes) -> int:
-    url = os.environ["API_URL"].rstrip("/") + "/internal/processed"
+def _post_signed(url: str, key: str, body: bytes) -> int:
     timestamp = str(int(time.time()))
     request = urllib.request.Request(
         url,
@@ -103,12 +102,24 @@ def send_callback(body: bytes) -> int:
         headers={
             "Content-Type": "application/json",
             "X-Timestamp": timestamp,
-            "X-Signature": sign(get_callback_key(), timestamp, body),
+            "X-Signature": sign(key, timestamp, body),
         },
     )
     # Cloud Run may be cold (~8 s), so allow a generous timeout inside the 30 s Lambda limit.
     with urllib.request.urlopen(request, timeout=20) as response:
         return response.status
+
+
+def send_callback(body: bytes) -> int:
+    url = os.environ["API_URL"].rstrip("/") + "/internal/processed"
+    try:
+        return _post_signed(url, get_callback_key(), body)
+    except urllib.error.HTTPError as exc:
+        if exc.code != 401:
+            raise
+        # The key may have been rotated since this container cached it: reload it once and retry.
+        log.warning("callback rejected with 401, reloading the callback key and retrying once")
+        return _post_signed(url, get_callback_key(refresh=True), body)
 
 
 def process_record(bucket: str, key: str) -> dict:

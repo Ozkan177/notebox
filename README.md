@@ -72,8 +72,8 @@ was not needed.
    writes these bytes to `processed/{noteId}.json` and POSTs the same bytes to `<API_URL>/internal/processed` with the
    headers `X-Timestamp` (Unix seconds) and `X-Signature` = `hex(HMAC_SHA256(key, "<timestamp>.<body>"))`.
 4. The key is read from AWS Secrets Manager (`notebox/callback-key`) on the first invocation, stripped of whitespace and
-   cached for the life of the container. After a key rotation the function is restarted (any configuration change does
-   this) so it picks up the new value.
+   cached for the life of the container. If the API answers `401` (for example after a key rotation), the Lambda reloads
+   the key from Secrets Manager and retries once, so a rotation needs no restart.
 5. A non-2xx answer raises an error, so S3's asynchronous invocation retries it (up to two more times).
 
 The Lambda role can only read `uploads/*`, write `processed/*`, read that one secret and write its own log group, so the
@@ -201,7 +201,7 @@ pushes, no deletion, no bypass.
 | GitHub repository, collaborator, `main` ruleset, repository variables | Özkan | Created with `gh`; GitHub itself is not managed by Terraform in this project |
 | AWS budget alert `manual-5usd-alert` (USD 5, 85/100 % actual, 100 % forecast) | İkbal | Required before building anything; created in the console before Terraform existed. The bootstrap later added `notebox-monthly`, so the account has two USD 5 budgets |
 | First apply of `infra/bootstrap/aws`, state migration, and the trust-policy update for the immutable `sub` claim | İkbal | The CI role cannot authenticate before it exists, and it is denied changes to itself |
-| `notebox/callback-key` secret **value** in AWS | İkbal | Added with `aws secretsmanager put-secret-value`, typed with `read -s` so it is neither shown nor kept in the shell history. After the rotation on 6 Dec 2026 the Lambda was restarted with a configuration change so it dropped the cached old key |
+| `notebox/callback-key` secret **value** in AWS | İkbal | Added with `aws secretsmanager put-secret-value`, typed with `read -s` so it is neither shown nor kept in the shell history. After the rotation on 6 Dec 2026 the Lambda was restarted by hand to drop the cached old key; since then it reloads the key by itself after a `401` |
 | GA4 property `NoteBox` and web data stream | İkbal | GA4 has no official Terraform provider; the measurement ID is public and is passed to the build as a variable |
 | First front-end upload to S3 + CloudFront invalidation | İkbal | Done once from a laptop so the site worked before `aws.yml` existed; every later deploy is done by CI |
 
